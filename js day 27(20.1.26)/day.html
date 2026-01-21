@@ -1,0 +1,3028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login App</title>
+  <link rel="stylesheet" href="day.css" />
+</head>
+<body>
+<h1>task 1 </h1>
+  <div class="container">
+    <!-- Login Form -->
+    <form id="loginForm" class="card">
+      <h2>Login</h2>
+
+      <div class="input-group">
+        <input type="text" id="username" placeholder="Username" />
+        <small class="error" id="userError"></small>
+      </div>
+
+      <div class="input-group">
+        <input type="password" id="password" placeholder="Password" />
+        <small class="error" id="passError"></small>
+      </div>
+
+      <button type="submit">Login</button>
+    </form>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="card hidden">
+      <h2>Welcome, <span id="userName"></span> 🎉</h2>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <script>
+
+    const loginForm = document.getElementById("loginForm");
+const dashboard = document.getElementById("dashboard");
+const logoutBtn = document.getElementById("logoutBtn");
+const userNameText = document.getElementById("userName");
+
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+
+const userError = document.getElementById("userError");
+const passError = document.getElementById("passError");
+
+// Check login state on page load
+window.onload = () => {
+  const savedUser = localStorage.getItem("loggedUser");
+  if (savedUser) {
+    showDashboard(savedUser);
+  }
+};
+
+// Login form submit
+loginForm.addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  let username = usernameInput.value.trim();
+  let password = passwordInput.value.trim();
+
+  userError.textContent = "";
+  passError.textContent = "";
+
+  // Validation
+  if (username === "") {
+    userError.textContent = "Username is required";
+    return;
+  }
+
+  if (password.length < 6) {
+    passError.textContent = "Password must be at least 6 characters";
+    return;
+  }
+
+  // Save login state
+  localStorage.setItem("loggedUser", username);
+  showDashboard(username);
+});
+
+// Show dashboard
+function showDashboard(username) {
+  loginForm.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  userNameText.textContent = username;
+}
+
+// Logout
+logoutBtn.addEventListener("click", () => {
+  localStorage.removeItem("loggedUser");
+  dashboard.classList.add("hidden");
+  loginForm.classList.remove("hidden");
+  loginForm.reset();
+});
+
+  </script>
+<hr>
+
+<h1>task 2</h1>
+  <div class="app-container">
+    <h2 class="app-title">User Management App</h2>
+
+    <div class="user-form">
+      <input type="text" class="user-input" placeholder="Enter user name">
+      <button class="add-btn">Add User</button>
+    </div>
+
+    <ul class="user-list"></ul>
+  </div>
+
+  <script>
+    const userInput = document.querySelector('.user-input');
+    const addBtn = document.querySelector('.add-btn');
+    const userList = document.querySelector('.user-list');
+
+    let editMode = false;
+    let editItem = null;
+
+ addBtn.addEventListener('click', () => {
+      const userName = userInput.value.trim();
+
+      if (userName === '') {
+        alert(' enter User name');
+        return;
+      }
+
+      if (editMode) {
+        editItem.querySelector('.user-name').innerText = userName;
+        addBtn.innerText = 'Add User';
+        editMode = false;
+        editItem = null;
+      } else {
+        addUser(userName);
+      }
+
+      userInput.value = '';
+    });
+
+    function addUser(name) {
+      const li = document.createElement('li');
+      li.className = 'user-item';
+    li.innerHTML = `
+        <span class="user-name">${name}</span>
+        <div class="action-buttons">
+          <button class="edit-btn">Edit</button>
+          <button class="delete-btn">Delete</button>
+        </div>
+      `;
+
+      const editBtn = li.querySelector('.edit-btn');
+      const deleteBtn = li.querySelector('.delete-btn');
+
+      editBtn.addEventListener('click', () => {
+        userInput.value = name;
+        addBtn.innerText = 'Update User';
+        editMode = true;
+        editItem = li;
+      });
+
+      deleteBtn.addEventListener('click', () => {
+        li.remove();
+      });
+
+      userList.appendChild(li);
+    }
+  </script>
+  <hr>
+
+  <h1>task 3 </h1>
+  <div class="todo-container">
+    <h2 class="title">To-Do App</h2>
+
+    <div class="input-box">
+      <input type="text" class="task-input" placeholder="Enter task">
+      <button class="add-btn">Add</button>
+    </div>
+
+    <div class="filter-buttons">
+      <button class="filter-btn" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="pending">Pending</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+    </div>
+
+    <ul class="task-list"></ul>
+  </div>
+
+  <script>
+const taskInput = document.querySelector(".task-input");
+const addBtnn = document.querySelector(".add-btn");
+const taskList = document.querySelector(".task-list");
+const filterBtns = document.querySelectorAll(".filter-btn");
+
+addBtn.addEventListener("click", addTask);
+
+function addTask() {
+  if (taskInput.value === "") return;
+
+  const li = document.createElement("li");
+  li.className = "task-item";
+  li.innerHTML = `
+    <span class="task-text">${taskInput.value}</span>
+    <button class="complete-btn">✔</button>
+  `;
+
+  taskList.appendChild(li);
+  taskInput.value = "";
+}
+
+// complete task
+taskList.addEventListener("click", function (e) {
+  if (e.target.classList.contains("complete-btn")) {
+    e.target.parentElement.classList.toggle("completed");
+  }
+});
+
+// filter tasks
+filterBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    filterTasks(btn.dataset.filter);
+  });
+});
+
+function filterTasks(type) {
+  const tasks = document.querySelectorAll(".task-item");
+
+  tasks.forEach(task => {
+    if (type === "all") {
+      task.style.display = "flex";
+    } else if (type === "completed") {
+      task.style.display = task.classList.contains("completed") ? "flex" : "none";
+    } else if (type === "pending") {
+      task.style.display = !task.classList.contains("completed") ? "flex" : "none";
+    }
+  });
+}
+  </script>
+<hr>
+
+<h1>task 4</h1>
+  <div class="container">
+    <h2>Dynamic Table</h2>
+
+    <form class="data-form">
+      <input type="text" class="name" placeholder="Enter Name" required>
+      <input type="number" class="age" placeholder="Enter Age" required>
+      <input type="text" class="city" placeholder="Enter City" required>
+      <button type="submit" class="add-btn">Add</button>
+    </form>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Age</th>
+          <th>City</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody class="table-body">
+        <!-- rows added dynamically -->
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+
+    const form = document.querySelector(".data-form");
+const tableBody = document.querySelector(".table-body");
+
+form.addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const name = document.querySelector(".name").value;
+  const age = document.querySelector(".age").value;
+  const city = document.querySelector(".city").value;
+
+  const row = document.createElement("tr");
+
+  row.innerHTML = `
+    <td>${name}</td>
+    <td>${age}</td>
+    <td>${city}</td>
+    <td><button class="delete-btn">Delete</button></td>
+  `;
+
+  tableBody.appendChild(row);
+
+  form.reset();
+});
+
+tableBody.addEventListener("click", function (e) {
+  if (e.target.classList.contains("delete-btn")) {
+    e.target.closest("tr").remove();
+  }
+});
+
+  </script>
+<hr>
+
+<h1>task 5 </h1>
+
+  <div class="form-container">
+    <h2>Registration Form</h2>
+
+    <form class="multi-form">
+
+      <!-- Step 1 -->
+      <div class="form-step active">
+        <input type="text" class="name" placeholder="Enter Name" required>
+        <input type="email" class="email" placeholder="Enter Email" required>
+        <button type="button" class="next-btn">Next</button>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="form-step">
+        <input type="password" class="password" placeholder="Password" required>
+        <input type="password" class="confirm-password" placeholder="Confirm Password" required>
+        <div class="btn-group">
+          <button type="button" class="prev-btn">Previous</button>
+          <button type="button" class="next-btn">Next</button>
+        </div>
+      </div>
+
+          <!-- Step 3 -->
+      <div class="form-step">
+        <input type="text" class="city" placeholder="City" required>
+        <input type="number" class="age" placeholder="Age" required>
+        <div class="btn-group">
+          <button type="button" class="prev-btn">Previous</button>
+          <button type="submit" class="submit-btn">Submit</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+
+    const steps = document.querySelectorAll(".form-step");
+const nextBtns = document.querySelectorAll(".next-btn");
+const prevBtns = document.querySelectorAll(".prev-btn");
+
+let currentStep = 0;
+
+function showStep(step) {
+  steps.forEach((s, index) => {
+    s.classList.toggle("active", index === step);
+  });
+}
+
+nextBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (currentStep < steps.length - 1) {
+      currentStep++;
+      showStep(currentStep);
+    }
+  });
+});
+
+prevBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (currentStep > 0) {
+      currentStep--;
+      showStep(currentStep);
+    }
+  });
+});
+
+showStep(currentStep);
+
+  </script>
+<hr>
+
+<h1>task 6 </h1>
+  <div class="container1">
+    <h2>Theme Switcher</h2>
+    <button class="theme-btn">Switch Theme</button>
+  </div>
+
+  <script>
+    const body = document.querySelector("body");
+const themeBtn = document.querySelector(".theme-btn");
+
+/* Load saved theme */
+const savedTheme = localStorage.getItem("theme");
+
+if (savedTheme) {
+  body.className = savedTheme;
+}
+
+/* Toggle theme */
+themeBtn.addEventListener("click", () => {
+  if (body.classList.contains("light-theme")) {
+    body.classList.replace("light-theme", "dark-theme");
+    localStorage.setItem("theme", "dark-theme");
+  } else {
+    body.classList.replace("dark-theme", "light-theme");
+    localStorage.setItem("theme", "light-theme");
+  }
+});
+
+  </script>
+<hr>
+
+<h1>task 7 </h1>
+
+<div class="wrapper">
+  <h2>Search & Filter List</h2>
+
+  <input type="text" class="search-input" placeholder="Search items...">
+
+  <select class="filter-select">
+    <option value="all">All</option>
+    <option value="fruit">Fruit</option>
+    <option value="vegetable">Vegetable</option>
+  </select>
+
+  <ul class="item-list">
+    <li class="item" data-category="fruit">Apple</li>
+    <li class="item" data-category="vegetable">Carrot</li>
+    <li class="item" data-category="fruit">Banana</li>
+    <li class="item" data-category="vegetable">Potato</li>
+    <li class="item" data-category="fruit">Mango</li>
+  </ul>
+</div>
+<hr>
+
+<h1>task 8 </h1>
+
+  <button class="open-modal-btn">Open Modal</button>
+
+  <!-- Modal -->
+  <div class="modal-overlay">
+    <div class="modal-box">
+      <span class="close-btn">&times;</span>
+      <h2>Modal Title</h2>
+      <p>This is a simple modal popup.</p>
+    </div>
+  </div>
+
+  <script >
+
+    const openBtn = document.querySelector(".open-modal-btn");
+const modalOverlay = document.querySelector(".modal-overlay");
+const closeBtn = document.querySelector(".close-btn");
+
+/* Open modal */
+openBtn.addEventListener("click", () => {
+  modalOverlay.style.display = "flex";
+});
+
+/* Close modal (X button) */
+closeBtn.addEventListener("click", () => {
+  modalOverlay.style.display = "none";
+});
+
+/* Close modal (click outside) */
+modalOverlay.addEventListener("click", (e) => {
+  if (e.target.classList.contains("modal-overlay")) {
+    modalOverlay.style.display = "none";
+  }
+});
+
+  </script>
+<hr>
+
+<h1>task 9</h1>
+
+
+  <div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <h2 class="logo">MyApp</h2>
+      <ul class="nav-list">
+        <li class="nav-item active">Dashboard</li>
+        <li class="nav-item">Users</li>
+        <li class="nav-item">Settings</li>
+        <li class="nav-item">Logout</li>
+      </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="header">
+        <h2>Dashboard</h2>
+      </header>
+
+      <section class="content">
+        <div class="card">Card 1</div>
+        <div class="card">Card 2</div>
+        <div class="card">Card 3</div>
+      </section>
+    </main>
+
+  </div>
+<hr>
+
+<h1>task 10</h1>
+Create a password strength checker.
+
+ <div class="box">
+    <h3>Password Checker</h3>
+    <input type="password" id="password" placeholder="Enter password" />
+    <div id="strength" class="strength"></div>
+
+    <ul>
+      <li>Minimum 8 characters</li>
+      <li>One uppercase letter</li>
+      <li>One lowercase letter</li>
+      <li>One number</li>
+      <li>One special character</li>
+    </ul>
+  </div>
+
+  <script>
+    const password = document.getElementById("password");
+    const strength = document.getElementById("strength");
+   
+    password.addEventListener("input", () => {
+      const value = password.value;
+      let score = 0;
+
+ if (value.length >= 8) score++;
+      if (/[A-Z]/.test(value)) score++;
+      if (/[a-z]/.test(value)) score++;
+      if (/[0-9]/.test(value)) score++;
+      if (/[^A-Za-z0-9]/.test(value)) score++;
+
+      if (score <= 2) {
+        strength.textContent = "Weak Password";
+        strength.className = "strength weak";
+      } else if (score <= 4) {
+        strength.textContent = "Medium Password";
+        strength.className = "strength medium";
+      } else {
+        strength.textContent = "Strong Password";
+        strength.className = "strength strong";
+      }
+
+      if (value === "") {
+        strength.textContent = "";
+      }
+    });
+  </script>
+  <hr>
+
+  <h1>task 11 </h1>
+
+ <div class="app">
+    <h2>CRUD App</h2>
+
+    <input type="text" id="nameInput" placeholder="Enter name" />
+    <button onclick="addItem()">Add</button>
+
+    <div class="list" id="list"></div>
+  </div>
+
+<script>
+    window.datta = JSON.parse(localStorage.getItem("crudData")) || [];
+    window.editIndex = null;
+
+    function saveData() {
+      localStorage.setItem("crudData", JSON.stringify(datta));
+    }
+
+    function render() {
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+ datta.forEach((item, index) => {
+        list.innerHTML += `
+          <div class="item">
+            <span>${item}</span>
+            <div>
+              <button onclick="editItem(${index})">Edit</button>
+              <button onclick="deleteItem(${index})">Delete</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function addItem() {
+      const input = document.getElementById("nameInput");
+      const value = input.value.trim();
+
+      if (value === "") return alert("Enter a value");
+
+      if (editIndex === null) {
+        datta.push(value);
+      } else {
+        datta[editIndex] = value;
+        editIndex = null;
+      }
+         input.value = "";
+      saveData();
+      render();
+    }
+
+    function editItem(index) {
+      document.getElementById("nameInput").value = datta[index];
+      editIndex = index;
+    }
+
+    function deleteItem(index) {
+      datta.splice(index, 1);
+      saveData();
+      render();
+    }
+
+    render();
+  </script>
+  <hr>
+
+  <h1>task 12 </h1>
+
+<h2 class="title">User Table</h2>
+
+<input
+  type="text"
+  class="search-input"
+  placeholder="Search..."
+  onkeyup="searchTable()"
+/>
+
+<table class="table">
+  <thead>
+    <tr>
+      <th onclick="sortTable('name')">Name ⬍</th>
+      <th onclick="sortTable('email')">Email ⬍</th>
+      <th onclick="sortTable('age')">Age ⬍</th>
+    </tr>
+  </thead>
+  <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+
+const dataa = [
+    { name: "Karthi", email: "karthi@gmail.com", age: 23 },
+    { name: "Anu", email: "anu@gmail.com", age: 21 },
+    { name: "Raj", email: "raj@gmail.com", age: 25 },
+    { name: "Meena", email: "meena@gmail.com", age: 22 }
+  ];
+
+  let sortState = { key: "", asc: true };
+
+  function render(rows) {
+    const body = document.getElementById("tableBody");
+    body.innerHTML = "";
+
+    rows.forEach(item => {
+      body.innerHTML += `
+        <tr>
+          <td>${item.name}</td>
+          <td>${item.email}</td>
+          <td>${item.age}</td>
+        </tr>
+      `;
+    });
+  }
+   function searchTable() {
+    const value = document
+      .querySelector(".search-input")
+      .value.toLowerCase();
+
+    const filtered = data.filter(d =>
+      d.name.toLowerCase().includes(value) ||
+      d.email.toLowerCase().includes(value)
+    );
+
+    render(filtered);
+  }
+
+  function sortTable(key) {
+    if (sortState.key === key) {
+      sortState.asc = !sortState.asc;
+    } else {
+      sortState.key = key;
+      sortState.asc = true;
+    }
+
+    data.sort((a, b) => {
+      if (a[key] < b[key]) return sortState.asc ? -1 : 1;
+      if (a[key] > b[key]) return sortState.asc ? 1 : -1;
+      return 0;
+    });
+   render(dataa);
+  }
+
+  render(dataa);
+</script>
+<hr>
+
+<h1>task 13 </h1>
+
+
+  <div class="form-container">
+    <h2>Registration Form</h2>
+
+    <form>
+      <label>Name</label>
+      <input type="text" class="input" placeholder="Enter your name" />
+
+      <label>User Type</label>
+      <select class="input" id="userType">
+        <option value="">Select</option>
+        <option value="student">Student</option>
+        <option value="employee">Employee</option>
+      </select>
+
+      <!-- Student Field -->
+      <div class="conditional-field" id="studentField">
+        <label>College Name</label>
+        <input type="text" class="input" placeholder="Enter college name" />
+      </div>
+
+      <!-- Employee Field -->
+      <div class="conditional-field" id="employeeField">
+        <label>Company Name</label>
+        <input type="text" class="input" placeholder="Enter company name" />
+      </div>
+
+      <button type="submit" class="btn">Submit</button>
+    </form>
+  </div>
+
+  <script>
+    const userType = document.getElementById("userType");
+const studentField = document.getElementById("studentField");
+const employeeField = document.getElementById("employeeField");
+
+userType.addEventListener("change", function () {
+  studentField.style.display = "none";
+  employeeField.style.display = "none";
+
+  if (this.value === "student") {
+    studentField.style.display = "block";
+  }
+
+  if (this.value === "employee") {
+    employeeField.style.display = "block";
+  }
+});
+
+  </script>
+<hr>
+
+<h1>task 14 </h1>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <div class="buttons">
+    <button onclick="showToast('Success message', 'success')">Success</button>
+    <button onclick="showToast('Error message', 'error')">Error</button>
+    <button onclick="showToast('Info message', 'info')">Info</button>
+  </div>
+
+  <script>
+function showToast(message, type) {
+  const container = document.getElementById("toastContainer");
+
+  const toast = document.createElement("div");
+  toast.classList.add("toast", type);
+  toast.innerText = message;
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+  </script>
+<hr>
+
+<h1>task 15 </h1>
+  <div class="upload-container">
+    <h2>Image Upload & Preview</h2>
+
+    <input type="file" id="imageInput" accept="image/*" />
+    
+    <div class="preview-box">
+      <img id="previewImage" />
+    </div>
+  </div>
+
+  <script>
+const imageInput = document.getElementById("imageInput");
+const previewImage = document.getElementById("previewImage");
+
+imageInput.addEventListener("change", function () {
+  const file = this.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please upload an image file");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function () {
+    previewImage.src = reader.result;
+    previewImage.style.display = "block";
+  };
+
+  reader.readAsDataURL(file);
+});
+  </script>
+<hr>
+
+<h1>task 16 </h1>
+
+  <div class="container">
+    <h2>Pagination List</h2>
+
+    <ul class="list" id="list"></ul>
+
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <script>
+    const list = document.getElementById("list");
+const pagination = document.getElementById("pagination");
+
+const data = [];
+for (let i = 1; i <= 30; i++) {
+  data.push("Item " + i);
+}
+
+const itemsPerPage = 5;
+let currentPage = 1;
+
+function displayList() {
+  list.innerHTML = "";
+
+  const start = (currentPage - 1) * itemsPerPage;
+  const end = start + itemsPerPage;
+  const paginatedItems = data.slice(start, end);
+
+  paginatedItems.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    list.appendChild(li);
+  });
+}
+
+function setupPagination() {
+  pagination.innerHTML = "";
+
+  const pageCount = Math.ceil(data.length / itemsPerPage);
+
+  for (let i = 1; i <= pageCount; i++) {
+    const btn = document.createElement("button");
+    btn.textContent = i;
+
+    if (i === currentPage) {
+      btn.classList.add("active");
+    }
+
+    btn.addEventListener("click", () => {
+      currentPage = i;
+      displayList();
+      setupPagination();
+    });
+
+    pagination.appendChild(btn);
+  }
+}
+
+displayList();
+setupPagination();
+  </script>
+<hr>
+
+<h1>task 17 </h1>
+<div class="form-container form-1">
+  <h2>Form 1</h2>
+  <form id="form1">
+    <label>Name</label>
+    <input type="text" name="name" placeholder="Enter your name" />
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<div class="form-container form-2">
+  <h2>Form 2</h2>
+  <form id="form2">
+    <label>Email</label>
+    <input type="email" name="email" placeholder="Enter your email" />
+    <button type="submit">Submit</button>
+  </form>
+</div>
+
+<div class="form-container form-3">
+  <h2>Form 3</h2>
+  <form id="form3">
+    <label>Message</label>
+    <textarea name="message" placeholder="Enter your message"></textarea>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+<script>
+function setupAutoSave(formId) {
+  const form = document.getElementById(formId);
+  const fields = form.elements;
+
+  // Load saved data
+  for (let field of fields) {
+    if (field.name) {
+      const saved = localStorage.getItem(formId + "_" + field.name);
+      if (saved) field.value = saved;
+    }
+  }
+
+  // Save on input
+  form.addEventListener("input", (e) => {
+    const field = e.target;
+    if (field.name) {
+      localStorage.setItem(formId + "_" + field.name, field.value);
+    }
+  });
+}
+
+// Initialize for all forms
+setupAutoSave("form1");
+setupAutoSave("form2");
+setupAutoSave("form3");
+</script>
+<hr>
+
+
+<h1>task 18 </h1>
+
+<div class="tabs">
+  <div class="tab-buttons">
+    <button class="tab-btn active" data-tab="tab1">Tab 1</button>
+    <button class="tab-btn" data-tab="tab2">Tab 2</button>
+    <button class="tab-btn" data-tab="tab3">Tab 3</button>
+  </div>
+
+  <div class="tab-contents">
+    <div class="tab-content active" id="tab1">
+      <h3>Content 1</h3>
+      <p>This is the first tab content.</p>
+    </div>
+    <div class="tab-content" id="tab2">
+      <h3>Content 2</h3>
+      <p>This is the second tab content.</p>
+    </div>
+    <div class="tab-content" id="tab3">
+      <h3>Content 3</h3>
+      <p>This is the third tab content.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const tabs = document.querySelectorAll(".tab-btn");
+const contents = document.querySelectorAll(".tab-content");
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+    // Remove active class from all tabs
+    tabs.forEach(t => t.classList.remove("active"));
+    // Add active class to clicked tab
+    tab.classList.add("active");
+
+    // Hide all tab contents
+    contents.forEach(c => c.classList.remove("active"));
+    // Show content of clicked tab
+    const target = document.getElementById(tab.dataset.tab);
+    target.classList.add("active");
+  });
+});
+</script>
+<hr>
+
+<h1>task 19 </h1>
+
+<div class="role-selector">
+  <label for="role">Select Role:</label>
+  <select id="role">
+    <option value="">--Choose Role--</option>
+    <option value="admin">Admin</option>
+    <option value="editor">Editor</option>
+    <option value="viewer">Viewer</option>
+  </select>
+</div>
+
+<div class="role-content">
+  <div class="content admin">
+    <h2>Admin Dashboard</h2>
+    <p>Welcome, Admin! You have full access.</p>
+  </div>
+
+  <div class="content editor">
+    <h2>Editor Panel</h2>
+    <p>Welcome, Editor! You can edit content.</p>
+  </div>
+</div>
+
+<script>
+  const roleSelect = document.getElementById("role");
+const content = document.querySelectorAll(".content");
+
+roleSelect.addEventListener("change", () => {
+  const selectedRole = roleSelect.value;
+
+  content.forEach(content => {
+    if (content.classList.contains(selectedRole)) {
+      content.classList.add("active");
+    }
+  });
+});
+</script>
+<hr>
+
+<h1>task 20 </h1>
+<div class="containter2">
+<h2 class="title">🛒 Shopping Cart</h2>
+
+<div class="product-list">
+  <div class="product-card">
+    <h4>Product A</h4>
+    <p>₹500</p>
+    <button onclick="addToCart('Product A', 500)">Add to Cart</button>
+  </div>
+
+  <div class="product-card">
+    <h4>Product B</h4>
+    <p>₹800</p>
+    <button onclick="addToCart('Product B', 800)">Add to Cart</button>
+  </div>
+
+
+<h3>Cart Items</h3>
+<ul class="cart-list" id="cartList"></ul>
+
+<h3 class="total">Total: ₹<span id="totalPrice">0</span></h3>
+</div>
+</div>
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+  let item = cart.find(p => p.name === name);
+
+  if (item) {
+    item.qty++;
+  } else {
+    cart.push({ name, price, qty: 1 });
+  }
+
+  renderCart();
+}
+
+function changeQty(name, value) {
+  let item = cart.find(p => p.name === name);
+  item.qty += value;
+
+  if (item.qty === 0) {
+    cart = cart.filter(p => p.name !== name);
+  }
+
+  renderCart();
+}
+
+function renderCart() {
+  const cartList = document.getElementById("cartList");
+  const totalPrice = document.getElementById("totalPrice");
+
+  cartList.innerHTML = "";
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price * item.qty;
+
+    cartList.innerHTML += `
+      <li class="cart-item">
+        ${item.name} (₹${item.price}) x ${item.qty}
+        <div>
+          <button onclick="changeQty('${item.name}', 1)">+</button>
+          <button onclick="changeQty('${item.name}', -1)">-</button>
+        </div>
+      </li>
+    `;
+  });
+
+  totalPrice.innerText = total;
+}
+</script>
+<hr>
+
+<h1>task 21 </h1>
+ <h2>Session Timeout Demo</h2>
+<p>User inactive irundha warning varum.</p>
+
+<div class="warning-box" id="warningBox">
+  <p>Your session will expire in <span id="countdown">10</span> seconds</p>
+  <button onclick="stayLoggedIn()">Stay Logged In</button>
+</div>
+
+<div class="expired-box" id="expiredBox">
+  <h3>Session Expired ❌</h3>
+  <p>Please login again</p>
+</div>
+
+<script>
+let idleTime = 0;
+let warningTime = 5;     // warning after 5 sec
+let logoutTime = 10;    // logout after 10 sec
+let countdownTimer;
+let idleInterval;
+
+function resetIdleTime() {
+  idleTime = 0;
+  document.getElementById("warningBox").style.display = "none";
+  clearInterval(countdownTimer);
+}
+
+function startIdleTimer() {
+  idleInterval = setInterval(() => {
+    idleTime++;
+
+    if (idleTime === warningTime) {
+      showWarning();
+    }
+
+    if (idleTime === logoutTime) {
+      sessionExpired();
+    }
+  }, 1000);
+}
+
+function showWarning() {
+  let count = logoutTime - warningTime;
+  document.getElementById("warningBox").style.display = "block";
+  document.getElementById("countdown").innerText = count;
+
+  countdownTimer = setInterval(() => {
+    count--;
+    document.getElementById("countdown").innerText = count;
+  }, 1000);
+}
+
+function stayLoggedIn() {
+  resetIdleTime();
+}
+
+function sessionExpired() {
+  clearInterval(idleInterval);
+  clearInterval(countdownTimer);
+  document.getElementById("warningBox").style.display = "none";
+  document.getElementById("expiredBox").style.display = "block";
+}
+
+// User activity detect
+window.onload = startIdleTimer;
+document.onmousemove = resetIdleTime;
+document.onkeydown = resetIdleTime;
+</script>
+<hr>
+
+<h1>task 22 </h1>
+
+<h2>Profile Edit & Preview</h2>
+
+<div class="app-wrapper">
+
+  <!-- Edit Section -->
+  <div class="edit-section">
+    <h3>Edit Profile</h3>
+
+    <label>Name</label>
+    <input type="text" id="nameInput" placeholder="Enter name">
+
+    <label>Email</label>
+    <input type="email" id="emailInput" placeholder="Enter email">
+
+    <label>Bio</label>
+    <textarea id="bioInput" placeholder="Enter bio"></textarea>
+
+    <label>Profile Image</label>
+    <input type="file" id="imageInput">
+  </div>
+  <!-- Preview Section -->
+  <div class="preview-section">
+    <h3>Live Preview</h3>
+
+    <img id="previewImage" src="img.jpg" alt="Profile Image">
+    <h4 id="previewName">Your Name</h4>
+    <p id="previewEmail">your@email.com</p>
+    <p id="previewBio">Your bio will appear here...</p>
+  </div>
+
+</div>
+
+<script>
+const nameInput = document.getElementById("nameInput");
+const emailInput = document.getElementById("emailInput");
+const bioInput = document.getElementById("bioInput");
+const imageInputt = document.getElementById("imageInputt");
+
+const previewName = document.getElementById("previewName");
+const previewEmail = document.getElementById("previewEmail");
+const previewBio = document.getElementById("previewBio");
+const previewImagee = document.getElementById("previewImagee");
+
+// Live text preview
+nameInput.addEventListener("input", () => {
+  previewName.innerText = nameInput.value || "Your Name";
+});
+
+emailInput.addEventListener("input", () => {
+  previewEmail.innerText = emailInput.value || "your@email.com";
+});
+
+bioInput.addEventListener("input", () => {
+  previewBio.innerText = bioInput.value || "Your bio will appear here...";
+});
+
+// Image preview
+imageInput.addEventListener("change", () => {
+  const file = imageInput.files[0];
+  if (file) {
+    previewImagee.src = URL.createObjectURL(file);
+  }
+});
+</script>
+<hr>
+
+<h1>task 23 </h1>
+.Build a search suggestion app
+
+  <div class="search-box">
+    <input 
+      type="text" 
+      class="search-input" 
+      placeholder="Search here..."
+      onkeyup="showSuggestions(this.value)"
+    >
+    <ul class="suggestion-list"></ul>
+  </div>
+
+  <script>
+
+const d = [
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "React",
+  "Angular",
+  "Vue",
+  "Node.js",
+  "Express",
+  "MongoDB",
+  "MySQL",
+  "Python",
+  "Java"
+];
+
+const suggestionList = document.querySelector(".suggestion-list");
+
+function showSuggestions(value) {
+  suggestionList.innerHTML = "";
+
+  if (value === "") return;
+
+  const filteredData = data.filter(item =>
+    item.toLowerCase().startsWith(value.toLowerCase())
+  );
+
+  filteredData.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+
+    li.onclick = () => {
+      document.querySelector(".search-input").value = item;
+      suggestionList.innerHTML = "";
+    };
+
+    suggestionList.appendChild(li);
+  });
+}
+  </script>
+<hr>
+
+
+<h1>task 24 </h1>
+  <select class="dropdown country" onchange="updateState()">
+    <option value="">Select Country</option>
+    <option value="india">India</option>
+    <option value="usa">USA</option>
+  </select>
+
+  <select class="dropdown state">
+    <option value="">Select State</option>
+  </select>
+
+  <script>
+const stateData = {
+  india: ["Tamil Nadu", "Kerala", "Karnataka", "Delhi"],
+  usa: ["California", "Texas", "Florida", "New York"]
+};
+
+function updateState() {
+  const country = document.querySelector(".country").value;
+  const stateDropdown = document.querySelector(".state");
+
+  stateDropdown.innerHTML = '<option value="">Select State</option>';
+
+  if (country === "") return;
+
+  stateData[country].forEach(state => {
+    const option = document.createElement("option");
+    option.value = state;
+    option.textContent = state;
+    stateDropdown.appendChild(option);
+  });
+}
+  </script>
+<hr>
+
+<h1>task 25</h1>
+  <div class="dashboard">
+    <div class="card users">
+      <h3>Total Users</h3>
+      <p class="count" id="usersCount">0</p>
+    </div>
+
+    <div class="card sales">
+      <h3>Total Sales</h3>
+      <p class="count" id="salesCount">0</p>
+    </div>
+
+    <div class="card orders">
+      <h3>Orders</h3>
+      <p class="count" id="ordersCount">0</p>
+    </div>
+
+    <div class="card revenue">
+      <h3>Revenue</h3>
+      <p class="count" id="revenueCount">₹0</p>
+    </div>
+  </div>
+
+  <script>
+const dashboardData = {
+  users: 1240,
+  sales: 890,
+  orders: 320,
+  revenue: 75200
+};
+
+document.getElementById("usersCount").textContent = dashboardData.users;
+document.getElementById("salesCount").textContent = dashboardData.sales;
+document.getElementById("ordersCount").textContent = dashboardData.orders;
+document.getElementById("revenueCount").textContent = "₹" + dashboardData.revenue;
+  </script>
+<hr>
+
+<h1>task 26 </h1>
+<form class="form" id="signupForm">
+  <h2>Signup Form</h2>
+
+  <div class="form-group">
+    <label for="username">Username</label>
+    <input type="text" id="username" class="input-field" name="username" />
+    <span class="error-message"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="email">Email</label>
+    <input type="text" id="email" class="input-field" name="email" />
+    <span class="error-message"></span>
+  </div>
+
+  <div class="form-group">
+    <label for="password">Password</label>
+    <input type="password" id="password" class="input-field" name="password" />
+    <span class="error-message"></span>
+  </div>
+
+  <button type="submit" class="submit-btn">Submit</button>
+</form>
+
+<script>
+  class FormValidator {
+  constructor(form, rules) {
+    this.form = form;
+    this.rules = rules;
+    this.form.addEventListener("submit", (e) => this.handleSubmit(e));
+  }
+
+  handleSubmit(event) {
+    event.preventDefault();
+    let isValid = true;
+
+    this.rules.forEach(rule => {
+      const input = this.form.querySelector(rule.selector);
+      const errorMessage = input.nextElementSibling;
+      let value = input.value.trim();
+      let error = "";
+
+      if (rule.required && value === "") {
+        error = `${rule.field} is required`;
+      } else if (rule.type === "email" && !this.validateEmail(value)) {
+        error = "Invalid email address";
+      } else if (rule.minLength && value.length < rule.minLength) {
+        error = `${rule.field} must be at least ${rule.minLength} characters`;
+      }
+
+      if (error !== "") {
+        errorMessage.textContent = error;
+        isValid = false;
+      } else {
+        errorMessage.textContent = "";
+      }
+    });
+
+    if (isValid) {
+      alert("Form submitted successfully!");
+      this.form.reset();
+    }
+  }
+
+  validateEmail(email) {
+    const re = /^\S+@\S+\.\S+$/;
+    return re.test(email);
+  }
+}
+
+// Usage
+const signupForm = document.getElementById("signupForm");
+
+new FormValidator(signupForm, [
+  { selector: "#username", field: "Username", required: true },
+  { selector: "#email", field: "Email", required: true, type: "email" },
+  { selector: "#password", field: "Password", required: true, minLength: 6 }
+]);
+</script>
+<hr>
+
+<h1>task 27 </h1>
+<nav class="navbar">
+    <a href="#home">Home</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <div class="content" id="app">
+    <!-- Page content will render here -->
+  </div>
+
+  <script>
+
+    // Page Components
+const Home = () => `
+  <h2>Home Page</h2>
+  <p>Welcome to our homepage!</p>
+`;
+
+const About = () => `
+  <h2>About Page</h2>
+  <p>This is a simple client-side routing app built with vanilla JS.</p>
+`;
+
+const Contact = () => `
+  <h2>Contact Page</h2>
+  <p>Contact us at: contact@example.com</p>
+`;
+
+// Routes configuration
+const routes = {
+  "#home": Home,
+  "#about": About,
+  "#contact": Contact
+};
+
+// Render function
+function render() {
+  const hash = window.location.hash || "#home"; // default to home
+  const app = document.getElementById("app");
+  const route = routes[hash];
+
+  if (route) {
+    app.innerHTML = route();
+  } else {
+    app.innerHTML = "<h2>404 - Page not found</h2>";
+  }
+}
+
+// Listen to hash changes
+window.addEventListener("hashchange", render);
+
+// Initial render
+window.addEventListener("load", render);
+
+  </script>
+<hr>
+
+<h1>task 28 </h1>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h2>Admin Panel</h2>
+    <ul class="menu">
+      <li data-role="all" class="menu-item" onclick="showContent('dashboard')">Dashboard</li>
+      <li data-role="admin" class="menu-item" onclick="showContent('users')">User Management</li>
+      <li data-role="admin,editor" class="menu-item" onclick="showContent('posts')">Posts</li>
+      <li data-role="all" class="menu-item" onclick="showContent('settings')">Settings</li>
+    </ul>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <div class="role-select">
+      <label>Select Role: </label>
+      <select id="role" onchange="applyRole()">
+        <option value="admin">Admin</option>
+        <option value="editor">Editor</option>
+        <option value="viewer">Viewer</option>
+      </select>
+    </div>
+    <div id="content-area">
+      <h2>Welcome!</h2>
+      <p>Select a menu item to see content.</p>
+    </div>
+  </div>
+
+  <script>
+const roleSelectt = document.getElementById("role");
+const menuItems = document.querySelectorAll(".menu-item");
+
+function applyRole() {
+  const selectedRole = roleSelect.value;
+
+  menuItems.forEach(item => {
+    const roles = item.getAttribute("data-role").split(",");
+    if (roles.includes("all") || roles.includes(selectedRole)) {
+      item.style.display = "block";
+    } else {
+      item.style.display = "none";
+    }
+  });
+
+  // Reset content area when role changes
+  document.getElementById("content-area").innerHTML = `
+    <h2>Welcome!</h2>
+    <p>Select a menu item to see content.</p>
+  `;
+}
+
+// Show content when menu clicked
+function showContent(page) {
+  const content = document.getElementById("content-area");
+
+  switch(page) {
+    case "dashboard":
+      content.innerHTML = `<h2>Dashboard</h2><p>Overview of system stats.</p>`;
+      break;
+    case "users":
+      content.innerHTML = `<h2>User Management</h2><p>Manage users, roles, and permissions.</p>`;
+      break;
+    case "posts":
+      content.innerHTML = `<h2>Posts</h2><p>Create, edit, and delete posts.</p>`;
+      break;
+    case "settings":
+      content.innerHTML = `<h2>Settings</h2><p>Update system settings.</p>`;
+      break;
+    default:
+      content.innerHTML = `<h2>Page Not Found</h2>`;
+  }
+}
+
+// Initialize role
+applyRole();
+  </script>
+  <hr>
+
+<h1>task 29 </h1>
+
+ <h2>Offline Form</h2>
+
+  <form class="offline-form" id="offlineForm">
+    <div class="form-group">
+      <label for="name">Name:</label>
+      <input type="text" id="name" class="input-field" required />
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email:</label>
+      <input type="email" id="email" class="input-field" required />
+    </div>
+
+    <div class="form-group">
+      <label for="message">Message:</label>
+      <textarea id="message" class="input-field" required></textarea>
+    </div>
+
+    <button type="submit" class="submit-btn">Save Offline</button>
+  </form>
+
+  <h3>Saved Submissions</h3>
+  <ul class="submission-list" id="submissionList"></ul>
+
+  <script>
+
+    const fo = document.getElementById("offlineForm");
+const submissionListt = document.getElementById("submissionListt");
+
+// Load submissions from localStorage
+function loadSubmissions() {
+  submissionList.innerHTML = "";
+  const submissions = JSON.parse(localStorage.getItem("submissions") || "[]");
+
+  submissions.forEach((submission, index) => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <div>
+        <strong>${submission.name}</strong> (${submission.email})<br>
+        ${submission.message}
+      </div>
+      <button onclick="deleteSubmission(${index})">Delete</button>
+    `;
+    submissionList.appendChild(li);
+  });
+}
+
+// Save form data offline
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const message = document.getElementById("message").value.trim();
+
+  if(!name || !email || !message) return alert("All fields are required!");
+
+  const submissions = JSON.parse(localStorage.getItem("submissions") || "[]");
+  submissions.push({ name, email, message });
+  localStorage.setItem("submissions", JSON.stringify(submissions));
+
+  form.reset();
+  loadSubmissions();
+});
+
+// Delete a submission
+function deleteSubmission(index) {
+  const submissions = JSON.parse(localStorage.getItem("submissions") || "[]");
+  submissions.splice(index, 1);
+  localStorage.setItem("submissions", JSON.stringify(submissions));
+  loadSubmissions();
+}
+
+// Initial load
+loadSubmissions();
+  </script>
+<hr>
+
+<h1>task 30</h1>
+
+
+<button id="openModal">Open Modal</button>
+
+<div id="modalOver" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" aria-label="Close modal">&times;</button>
+    <h2 id="modalTitle">Accessible Modal</h2>
+    <p>This modal is fully keyboard accessible. Press <strong>Tab</strong> to cycle focus, or <strong>Escape</strong> to close.</p>
+    <button>Another Button</button>
+  </div>
+</div>
+
+<script>
+const openButton = document.getElementById('openModal');
+const modalOver = document.getElementById('modalOver');
+const modalClose = modalOver.querySelector('.modal-close');
+
+const focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+let focusableElements = [];
+let firstFocusable, lastFocusable;
+// Open modal
+openButton.addEventListener('click', () => {
+  modalOverlay.classList.add('show');
+  focusableElements = modalOverlay.querySelectorAll(focusableSelectors);
+  firstFocusable = focusableElements[0];
+  lastFocusable = focusableElements[focusableElements.length - 1];
+  firstFocusable.focus();
+  document.body.style.overflow = 'hidden'; // prevent background scroll
+});
+
+// Close modal function
+function closeModal() {
+  modalOverlay.classList.remove('show');
+  openButton.focus();
+  document.body.style.overflow = '';
+}
+
+// Close on close button
+modalClose.addEventListener('click', closeModal );
+
+// Close on overlay click
+modalOverlay.addEventListener('click', e => {
+  if (e.target === modalOverlay) closeModal();
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (!modalOverlay.classList.contains('show')) return;
+
+  if (e.key === 'Escape') {
+    closeModal();
+  } else if (e.key === 'Tab') {
+    // Focus trap
+    if (e.shiftKey) { // Shift + Tab
+      if (document.activeElement === firstFocusable) {
+        e.preventDefault();
+        lastFocusable.focus();
+      }
+    } else { // Tab
+      if (document.activeElement === lastFocusable) {
+        e.preventDefault();
+        firstFocusable.focus();
+      }
+    }
+  }
+});
+</script>
+<hr>
+
+<h1>task 31</h1>
+
+<h1>User Activity Log</h1>
+
+<div class="actions">
+  <button data-action="Login">Login</button>
+  <button data-action="View Profile">View Profile</button>
+  <button data-action="Update Settings">Update Settings</button>
+  <button class="clear">Clear Log</button>
+</div>
+
+<div class="log" id="logContainer">
+  <!-- Logs will appear here -->
+</div>
+
+<script>
+const logContainer = document.getElementById('logContainer');
+const buttons = document.querySelectorAll('.actions button:not(.clear)');
+const clearButton = document.querySelector('.actions .clear');
+
+// Load logs from localStorage
+let logs = JSON.parse(localStorage.getItem('userLogs')) || [];
+renderLogs();
+// Function to add a log
+function addLog(action) {
+  const timestamp = new Date().toLocaleString();
+  const logEntry = { action, timestamp };
+  logs.unshift(logEntry); // Add to beginning
+  localStorage.setItem('userLogs', JSON.stringify(logs));
+  renderLogs();
+}
+
+// Function to render logs
+function renderLogs() {
+  logContainer.innerHTML = '';
+  if (logs.length === 0) {
+    logContainer.innerHTML = '<p style="text-align:center; color:#888;">No activity yet</p>';
+    return;
+  }
+  logs.forEach(log => {
+    const div = document.createElement('div');
+    div.className = 'log-item';
+    div.textContent = `[${log.timestamp}] - ${log.action}`;
+    logContainer.appendChild(div);
+  });
+}
+// Attach event listeners
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => addLog(btn.dataset.action));
+});
+
+// Clear log
+clearButton.addEventListener('click', () => {
+  logs = [];
+  localStorage.removeItem('userLogs');
+  renderLogs();
+});
+</script>
+<hr>
+
+<h1>task 33 </h1>
+  <div class="app">
+    <h1>Counter: <span id="counter-value">0</span></h1>
+    <button id="increment">Increment</button>
+    <button id="decrement">Decrement</button>
+    <button id="reset">Reset</button>
+  </div>
+  
+  <script>
+
+// ----- Mini Store -----
+function createStore(initialState) {
+  let state = initialState;
+  const listeners = [];
+
+  // Get current state
+  function getState() {
+    return state;
+  }
+
+  // Update state
+  function setState(newState) {
+    state = { ...state, ...newState };
+    listeners.forEach(listener => listener(state));
+  }
+
+  // Subscribe to state changes
+  function subscribe(listener) {
+    listeners.push(listener);
+    // Return unsubscribe function
+    return () => {
+      const index = listeners.indexOf(listener);
+      if (index > -1) listeners.splice(index, 1);
+    };
+  }
+
+  return { getState, setState, subscribe };
+}
+
+// ----- Initialize Store -----
+const store = createStore({ count: 0 });
+
+// ----- UI Elements -----
+const counterEl = document.getElementById('counter-value');
+const incrementBtn = document.getElementById('increment');
+const decrementBtn = document.getElementById('decrement');
+const resetBtn = document.getElementById('reset');
+
+// ----- Render Function -----
+function render(state) {
+  counterEl.textContent = state.count;
+}
+
+// Subscribe render to store updates
+store.subscribe(render);
+
+// ----- Event Listeners -----
+incrementBtn.addEventListener('click', () => {
+  store.setState({ count: store.getState().count + 1 });
+});
+
+decrementBtn.addEventListener('click', () => {
+  store.setState({ count: store.getState().count - 1 });
+});
+
+resetBtn.addEventListener('click', () => {
+  store.setState({ count: 0 });
+});
+
+// Initial render
+render(store.getState());
+  </script>
+  <hr>
+
+  <h1>task 34</h1>
+
+  <nav class="navbar">
+    <div class="brand">MySite</div>
+    <div class="menu-toggle" id="menu-toggle">
+      &#9776; <!-- Hamburger icon -->
+    </div>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#">Home</a></li>
+      <li><a href="#">About</a></li>
+      <li><a href="#">Services</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </nav>
+
+  <script>
+const menuToggle = document.getElementById('menu-toggle');
+const navLinks = document.getElementById('nav-links');
+
+menuToggle.addEventListener('click', () => {
+  navLinks.classList.toggle('show');
+});
+  </script>
+  <hr>
+
+
+  <h1>task 35</h1>
+  <div class="container">
+    <h1>Form Submission History</h1>
+    
+    <form id="submission-form">
+      <input type="text" id="name" placeholder="Name" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <textarea id="message" placeholder="Message" required></textarea>
+      <button type="submit">Submit</button>
+    </form>
+
+    <h2>Submissions</h2>
+    <ul id="submission-list" class="submission-list">
+      <!-- Submissions will appear here -->
+    </ul>
+  </div>
+
+  <script>
+
+    // Elements
+const f = document.getElementById('submission-form');
+const nInput = document.getElementById('name');
+const eInput = document.getElementById('email');
+const messageInput = document.getElementById('message');
+const submissionList = document.getElementById('submission-list');
+
+// Load previous submissions from localStorage if any
+let submissions = JSON.parse(localStorage.getItem('submissions')) || [];
+
+// Render submissions
+function renderSubmissions() {
+  submissionList.innerHTML = '';
+  submissions.forEach((sub, index) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<strong>${sub.name}</strong> (${sub.email})<br>${sub.message}`;
+    
+    // Optional: delete button
+    const deleteBtn = document.createElement('button');
+    deleteBtn.textContent = 'Delete';
+    deleteBtn.style.marginTop = '5px';
+    deleteBtn.style.padding = '5px 10px';
+    deleteBtn.style.border = 'none';
+    deleteBtn.style.borderRadius = '4px';
+    deleteBtn.style.background = '#e74c3c';
+    deleteBtn.style.color = 'white';
+    deleteBtn.style.cursor = 'pointer';
+    deleteBtn.addEventListener('click', () => {
+      submissions.splice(index, 1);
+      localStorage.setItem('submissions', JSON.stringify(submissions));
+      renderSubmissions();
+    });
+
+    li.appendChild(deleteBtn);
+    submissionList.appendChild(li);
+  });
+}
+
+// Handle form submit
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const submission = {
+    name: nameInput.value,
+    email: emailInput.value,
+    message: messageInput.value,
+    timestamp: new Date().toISOString()
+  };
+
+  submissions.push(submission);
+
+  // Save to localStorage
+  localStorage.setItem('submissions', JSON.stringify(submissions));
+
+  // Render updated list
+  renderSubmissions();
+
+  // Reset form
+  form.reset();
+});
+
+// Initial render
+renderSubmissions();
+
+  </script>
+<hr>
+
+<h1>task 36</h1>
+
+  <div class="dashboard-container">
+    <h1>Settings Dashboard</h1>
+    
+    <div class="setting">
+      <label for="theme">Theme:</label>
+      <select id="theme">
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+      </select>
+    </div>
+    
+    <div class="setting">
+      <label for="notifications">Notifications:</label>
+      <input type="checkbox" id="notifications">
+    </div>
+
+    <div class="setting">
+      <label for="fontSize">Font Size:</label>
+      <input type="number" id="fontSize" min="12" max="24">
+    </div>
+
+    <p class="status">Settings saved automatically!</p>
+  </div>
+
+  <script >
+    const themeSelect = document.getElementById('theme');
+const notificationsCheckbox = document.getElementById('notifications');
+const fontSizeInput = document.getElementById('fontSize');
+const status = document.querySelector('.status');
+
+// Load settings from localStorage
+window.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('theme');
+  const savedNotifications = localStorage.getItem('notifications');
+  const savedFontSize = localStorage.getItem('fontSize');
+
+  if (savedTheme) themeSelect.value = savedTheme;
+  if (savedNotifications) notificationsCheckbox.checked = savedNotifications === 'true';
+  if (savedFontSize) fontSizeInput.value = savedFontSize;
+
+  applySettings();
+});
+
+// Apply settings (for demonstration)
+function applySettings() {
+  document.body.style.backgroundColor = themeSelect.value === 'dark' ? '#333' : '#f4f4f4';
+  document.body.style.color = themeSelect.value === 'dark' ? '#fff' : '#000';
+  document.body.style.fontSize = fontSizeInput.value ? fontSizeInput.value + 'px' : '16px';
+}
+
+// Auto-save settings
+function autoSave() {
+  localStorage.setItem('theme', themeSelect.value);
+  localStorage.setItem('notifications', notificationsCheckbox.checked);
+  localStorage.setItem('fontSize', fontSizeInput.value);
+
+  applySettings();
+
+  // Show status message briefly
+  status.style.opacity = 1;
+  setTimeout(() => status.style.opacity = 0, 1000);
+}
+
+// Event listeners
+themeSelect.addEventListener('change', autoSave);
+notificationsCheckbox.addEventListener('change', autoSave);
+fontSizeInput.addEventListener('input', autoSave);
+
+  </script>
+  <hr>
+
+
+  <h1>task 37 </h1>
+  <div class="loader-app">
+    <h1>Dynamic Content Loader</h1>
+    <div class="content-container" id="content-container">
+      <!-- Dynamic content will be injected here -->
+    </div>
+    <button id="load-more">Load More</button>
+  </div>
+
+  <script >
+    const contentContainer = document.getElementById('content-container');
+const loadMoreBtn = document.getElementById('load-more');
+
+// Simulated data (could be replaced with API fetch)
+const allContent = [
+  { id: 1, title: 'Dynamic Item 1', description: 'This is the first dynamic item.' },
+  { id: 2, title: 'Dynamic Item 2', description: 'This is the second dynamic item.' },
+  { id: 3, title: 'Dynamic Item 3', description: 'This is the third dynamic item.' },
+  { id: 4, title: 'Dynamic Item 4', description: 'This is the fourth dynamic item.' },
+  { id: 5, title: 'Dynamic Item 5', description: 'This is the fifth dynamic item.' },
+  { id: 6, title: 'Dynamic Item 6', description: 'This is the sixth dynamic item.' },
+  { id: 7, title: 'Dynamic Item 7', description: 'This is the seventh dynamic item.' },
+  { id: 8, title: 'Dynamic Item 8', description: 'This is the eighth dynamic item.' }
+];
+
+let itemsPerLoad = 3;
+let currentIndex = 0;
+
+// Function to render content
+function renderContent() {
+  const nextItems = allContent.slice(currentIndex, currentIndex + itemsPerLoad);
+  
+  nextItems.forEach(item => {
+    const card = document.createElement('div');
+    card.classList.add('content-card');
+    card.innerHTML = `<h3>${item.title}</h3><p>${item.description}</p>`;
+    contentContainer.appendChild(card);
+  });
+
+  currentIndex += itemsPerLoad;
+
+  // Hide Load More button if all items are loaded
+  if (currentIndex >= allContent.length) {
+    loadMoreBtn.style.display = 'none';
+  }
+}
+
+// Initial load
+renderContent();
+
+// Load more on button click
+loadMoreBtn.addEventListener('click', renderContent);
+
+  </script>
+  <hr>
+
+  <h1>task 38 </h1>
+<div class="tracker-container">
+    <h1>Progress Tracker</h1>
+    
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+    <p id="progress-text">0% Completed</p>
+
+    <div class="add-task">
+      <input type="text" id="task-input" placeholder="Enter new task...">
+      <button id="add-task-btn">Add Task</button>
+    </div>
+
+    <ul class="task-list" id="task-list">
+      <!-- Tasks will appear here -->
+    </ul>
+  </div>
+
+  <script>
+const taskInputt = document.getElementById('task-inputt');
+const addTaskBtn = document.getElementById('add-task-btn');
+const taskkList = document.getElementById('task-list');
+const progressBar = document.getElementById('progress-bar');
+const progressText = document.getElementById('progress-text');
+
+// Load tasks from localStorage
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+renderTasks();
+updateProgress();
+
+// Add new task
+addTaskBtn.addEventListener('click', () => {
+  const taskText = taskInput.value.trim();
+  if (taskText === '') return;
+
+  tasks.push({ text: taskText, completed: false });
+  taskInputt.value = '';
+  saveAndRender();
+});
+
+// Toggle task completion
+taskList.addEventListener('click', (e) => {
+  if (e.target.classList.contains('complete-btn')) {
+    const index = e.target.parentElement.dataset.index;
+    tasks[index].completed = !tasks[index].completed;
+    saveAndRender();
+  }
+
+  if (e.target.classList.contains('delete-btn')) {
+    const index = e.target.parentElement.dataset.index;
+    tasks.splice(index, 1);
+    saveAndRender();
+  }
+});
+
+// Save tasks to localStorage and render
+function saveAndRender() {
+  localStorage.setItem('tasks', JSON.stringify(tasks));
+  renderTasks();
+  updateProgress();
+}
+
+// Render tasks
+function renderTasks() {
+  taskList.innerHTML =  '';
+  tasks.forEach((task, index) => {
+    const li = document.createElement('li');
+    li.classList.add('task-item');
+    if (task.completed) li.classList.add('completed');
+    li.dataset.index = index;
+    li.innerHTML = `
+      <span>${task.text}</span>
+      <div>
+        <button class="complete-btn">${task.completed ? 'Undo' : 'Complete'}</button>
+        <button class="delete-btn">Delete</button>
+      </div>
+    `;
+    taskList.appendChild(li);
+  });
+}
+
+// Update progress bar
+function updateProgress() {
+  const total = tasks.length;
+  const completed = tasks.filter(task => task.completed).length;
+  const percent = total ? Math.round((completed / total) * 100) : 0;
+  progressBar.style.width = percent + '%';
+  progressText.textContent = `${percent}% Completed`;
+}
+
+  </script>
+<hr>
+
+<h1>task 39</h1>
+
+<div class="form-box">
+<h2>Form Rules Engine</h2>
+
+
+<div class="field">
+<label>Account Type</label>
+<select id="accountType">
+<option value="">Select</option>
+<option value="personal">Personal</option>
+<option value="business">Business</option>
+</select>
+</div>
+
+
+<div class="field hidden" id="companyField">
+<label>Company Name</label>
+<input type="text" id="companyName" />
+</div>
+
+
+<div class="field">
+<label>Age</label>
+<input type="number" id="age" />
+</div>
+
+
+<div class="field hidden" id="guardianField">
+<label>Guardian Name</label>
+<input type="text" id="guardianName" />
+</div>
+
+
+<p class="note">Rules are applied automatically based on inputs.</p>
+</div>
+<script>
+const fields = {
+accountType: document.getElementById('accountType'),
+companyField: document.getElementById('companyField'),
+companyName: document.getElementById('companyName'),
+age: document.getElementById('age'),
+guardianField: document.getElementById('guardianField'),
+guardianName: document.getElementById('guardianName')
+};
+
+
+const rules = [
+{
+condition: () => fields.accountType.value === 'business',
+action: () => fields.companyField.classList.remove('hidden'),
+elseAction: () => fields.companyField.classList.add('hidden')
+},
+{
+condition: () => Number(fields.age.value) < 18 && fields.age.value !== '',
+action: () => fields.guardianField.classList.remove('hidden'),
+elseAction: () => fields.guardianField.classList.add('hidden')
+}
+];
+
+
+function applyRules() {
+rules.forEach(rule => {
+rule.condition() ? rule.action() : rule.elseAction();
+});
+}
+document.querySelectorAll('input, select').forEach(el => {
+el.addEventListener('input', applyRules);
+el.addEventListener('change', applyRules);
+});
+</script>
+<hr>
+
+<h1>task 40</h1>
+
+<div class="box">
+<h2>Search & Highlight</h2>
+<input type="text" id="searchInput" placeholder="Type to search..." />
+
+
+<div class="text" id="content">
+JavaScript is a powerful programming language used to create dynamic and interactive web applications.
+Learning JavaScript helps you build modern user interfaces, handle events, and manage data efficiently.
+</div>
+</div>
+
+
+<script>
+const searchInput = document.getElementById('searchInput');
+const content1 = document.getElementById('content');
+const originalText = content.innerText;
+
+
+searchInput.addEventListener('input', () => {
+const value = searchInput.value.trim();
+
+
+if (!value) {
+content1.innerHTML = originalText;
+return;
+}
+
+
+const regex = new RegExp(`(${value})`, 'gi');
+content1.innerHTML = originalText.replace(regex, '<mark>$1</mark>');
+});
+</script>
+<hr>
+
+<h1>task 41</h1>
+<div class="dashboard">
+  <div class="sidebar">
+    <h2>Admin Panel</h2>
+    <ul>
+      <li class="active">Dashboard</li>
+      <li>Users</li>
+      <li>Reports</li>
+      <li>Settings</li>
+    </ul>
+  </div>
+
+
+  <div class="main">
+    <h1>Dashboard Overview</h1>
+
+
+    <div class="cards">
+      <div class="card">
+        <h3>Total Users</h3>
+        <p id="userCount">0</p>
+      </div>
+      <div class="card">
+        <h3>Active Users</h3>
+        <p id="activeCount">0</p>
+      </div>
+      <div class="card">
+        <h3>Blocked Users</h3>
+        <p id="blockedCount">0</p>
+      </div>
+    </div>
+
+
+    <h2>User List</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="userTable"></tbody>
+    </table>
+  </div>
+</div>
+
+
+<script>
+  const users = [
+    { name: 'Ram', email: 'ram@mail.com', status: 'active' },
+    { name: 'Karthi', email: 'karthi@mail.com', status: 'blocked' },
+    { name: 'Arun', email: 'arun@mail.com', status: 'active' }
+  ];
+
+
+  const userTable = document.getElementById('userTable');
+  const userCount = document.getElementById('userCount');
+  const activeCount = document.getElementById('activeCount');
+  const blockedCount = document.getElementById('blockedCount');
+
+
+  function renderDashboard() {
+    userTable.innerHTML = '';
+
+
+    let active = 0;
+    let blocked = 0;
+
+users.forEach(user => {
+const tr = document.createElement('tr');
+const statusClass = user.status === 'active' ? 'active-status' : 'blocked-status';
+
+
+if (user.status === 'active') active++;
+else blocked++;
+
+
+tr.innerHTML = `
+<td>${user.name}</td>
+<td>${user.email}</td>
+<td><span class="status ${statusClass}">${user.status}</span></td>
+`;
+userTable.appendChild(tr);
+});
+userCount.textContent = users.length;
+activeCount.textContent = active;
+blockedCount.textContent = blocked;
+}
+
+
+renderDashboard();
+</script>
+<hr>
+
+<h1>task 42</h1>
+
+
+<div class="onboarding">
+  <h2 id="stepTitle"></h2>
+
+  <div class="step" id="stepContent"></div>
+
+  <div class="buttons">
+    <button id="backBtn">Back</button>
+    <button id="nextBtn">Next</button>
+  </div>
+
+  <p class="progress">
+    Step <span id="currentStep"></span> / <span id="totalSteps"></span>
+  </p>
+</div>
+
+<script>
+const step = [
+  {
+    title: "Welcome",
+    content: `<p>Welcome to our app! Let's get started.</p>`
+  },
+  {
+    title: "Your Name",
+    content: `<input type="text" id="name" placeholder="Enter your name" />`
+  },
+  {
+    title: "Your Role",
+    content: `
+      <select id="role">
+        <option value="">Select role</option>
+        <option>User</option>
+        <option>Admin</option>
+      </select>
+    `
+  },
+  {
+    title: "All Set!",
+    content: `<p>🎉 Onboarding completed!</p>`
+  }
+];
+
+let currentSteps = JSON.parse(localStorage.getItem("onboardStep")) || 0;
+
+const stepTitle = document.getElementById("stepTitle");
+const stepContent = document.getElementById("stepContent");
+const backBtn = document.getElementById("backBtn");
+const nextBtn = document.getElementById("nextBtn");
+const currentStepEl = document.getElementById("currentStep");
+const totalStepsEl = document.getElementById("totalSteps");
+
+totalStepsEl.textContent = steps.length;
+
+function renderStep() {
+  stepTitle.textContent = steps[currentStep].title;
+  stepContent.innerHTML = steps[currentStep].content;
+  currentStepEl.textContent = currentStep + 1;
+
+  backBtn.disabled = currentStep === 0;
+  nextBtn.textContent = currentStep === steps.length - 1 ? "Finish" : "Next";
+
+  localStorage.setItem("onboardStep", currentStep);
+}
+
+nextBtn.onclick = () => {
+  if (currentStep < steps.length - 1) {
+    currentStep++;
+    renderStep();
+  } else {
+    localStorage.clear();
+    alert("Onboarding Completed!");
+  }
+};
+
+backBtn.onclick = () => {
+  currentStep--;
+  renderStep();
+};
+
+renderStep();
+</script>
+<hr>
+
+<h1>task 43 </h1>
+<h2 class="title">Reporting Dashboard</h2>
+
+<div class="dashboard">
+
+  <div class="cards">
+    <div class="card">
+      <h3>Total Users</h3>
+      <p>1,250</p>
+    </div>
+    <div class="card">
+      <h3>Sales</h3>
+      <p>320</p>
+    </div>
+    <div class="card">
+      <h3>Revenue</h3>
+      <p>₹75,000</p>
+    </div>
+    <div class="card">
+      <h3>Growth</h3>
+      <p>18%</p>
+    </div>
+  </div>
+
+  <div class="report">
+    <h3>Monthly Sales Report</h3>
+
+ <div class="bar">
+      <span>Jan</span>
+      <div class="fill" style="width:60%"></div>
+    </div>
+
+    <div class="bar">
+      <span>Feb</span>
+      <div class="fill" style="width:40%"></div>
+    </div>
+
+    <div class="bar">
+      <span>Mar</span>
+      <div class="fill" style="width:80%"></div>
+    </div>
+
+    <div class="bar">
+      <span>Apr</span>
+      <div class="fill" style="width:55%"></div>
+    </div>
+  </div>
+ <div class="table-section">
+    <h3>Recent Transactions</h3>
+    <table>
+      <tr>
+        <th>Date</th>
+        <th>User</th>
+        <th>Amount</th>
+        <th>Status</th>
+      </tr>
+      <tr>
+        <td>10-Jan</td>
+        <td>Ravi</td>
+        <td>₹2,000</td>
+        <td>Completed</td>
+      </tr>
+      <tr>
+        <td>12-Jan</td>
+        <td>Anu</td>
+        <td>₹1,500</td>
+        <td>Pending</td>
+      </tr>
+      <tr>
+ <td>15-Jan</td>
+        <td>Karthi</td>
+        <td>₹3,200</td>
+        <td>Completed</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+<HR>
+
+  <h1>task 44 </h1>
+  <div id="app"></div>
+
+  <script>
+// Header Component
+function Header(title) {
+  const h2 = document.createElement("h2");
+  h2.textContent = title;
+  return h2;
+}
+
+// Counter Component
+function Counter() {
+  let count = 0;
+
+  const container = document.createElement("div");
+  container.className = "card";
+
+  const countText = document.createElement("p");
+  countText.textContent = `Count: ${count}`;
+
+  const incBtn = document.createElement("button");
+  incBtn.textContent = "Increment";
+
+  const decBtn = document.createElement("button");
+  decBtn.textContent = "Decrement";
+
+  incBtn.onclick = () => {
+    count++;
+    countText.textContent = `Count: ${count}`;
+  };
+
+  decBtn.onclick = () => {
+    count--;
+    countText.textContent = `Count: ${count}`;
+  };
+
+  container.append(countText, incBtn, decBtn);
+  return container;
+}
+
+// App Component
+function App() {
+  const app = document.createElement("div");
+  app.append(
+    Header("Component Based Counter"),
+    Counter()
+  );
+  return app;
+}
+
+// Render App
+document.getElementById("app").appendChild(App());
+  </script>
+<hr>
+
+<h1>task 45 </h1>
+
+
+  <h2>Performance Optimized List</h2>
+
+  <input type="text" id="search" placeholder="Search item..." />
+
+  <div id="list-container">
+    <div id="spacer"></div>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+
+const listContainer = document.getElementById("list-container");
+const listEl = document.getElementById("list");
+const spacer = document.getElementById("spacer");
+const searchInput1 = document.getElementById("search");
+
+const ITEM_HEIGHT = 40;
+const VISIBLE_COUNT = Math.ceil(400 / ITEM_HEIGHT);
+
+let data2 = [];
+let filteredData = [];
+
+// Generate large data
+for (let i = 1; i <= 10000; i++) {
+  data.push(`Item ${i}`);
+}
+filteredData = data;
+
+// Set spacer height
+function updateSpacer() {
+  spacer.style.height = `${filteredData.length * ITEM_HEIGHT}px`;
+}
+
+// Render visible items only
+function renderList(scrollTop = 0) {
+  const start = Math.floor(scrollTop / ITEM_HEIGHT);
+  const end = start + VISIBLE_COUNT + 1;
+
+  listEl.style.transform = `translateY(${start * ITEM_HEIGHT}px)`;
+  listEl.innerHTML = "";
+
+  const fragment = document.createDocumentFragment();
+
+  filteredData.slice(start, end).forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    fragment.appendChild(li);
+  });
+
+  listEl.appendChild(fragment);
+}
+
+// Scroll handler
+listContainer.addEventListener("scroll", () => {
+  renderList(listContainer.scrollTop);
+});
+
+// Debounce utility
+function debounce(fn, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+// Search handler
+searchInput.addEventListener("input", debounce(e => {
+  const value = e.target.value.toLowerCase();
+  filteredData = data.filter(item =>
+    item.toLowerCase().includes(value)
+  );
+  updateSpacer();
+  renderList(0);
+}, 300));
+
+// Initial load
+updateSpacer();
+renderList();
+
+  </script>
+
+<hr>
+
+<h1>task 46 </h1>
+
+  <div class="login-box">
+    <h2>Login</h2>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="login()">Login</button>
+
+    <p id="message"></p>
+    <p id="attempts"></p>
+  </div>
+
+  <script>
+
+const MAX_ATTEMPTS = 3;
+const LOCK_TIME = 60; // seconds
+
+let attempts = JSON.parse(localStorage.getItem("attempts")) ?? 0;
+let lockUntil = localStorage.getItem("lockUntil");
+
+const message = document.getElementById("message");
+const attemptsText = document.getElementById("attempts");
+const button = document.querySelector("button");
+
+checkLock();
+
+function login() {
+  const username = document.getElementById("username").value;
+  const password = document.getElementById("password").value;
+
+  // Demo credentials
+  if (username === "admin" && password === "1234") {
+    message.style.color = "green";
+    message.textContent = "Login Successful!";
+    localStorage.removeItem("attempts");
+    localStorage.removeItem("lockUntil");
+    return;
+  }
+
+  attempts++;
+  localStorage.setItem("attempts", attempts);
+
+  if (attempts >= MAX_ATTEMPTS) {
+    const lockTime = Date.now() + LOCK_TIME * 1000;
+    localStorage.setItem("lockUntil", lockTime);
+    lockLogin();
+  } else {
+    updateAttempts();
+    message.textContent = "Invalid credentials!";
+  }
+}
+
+function lockLogin() {
+  button.disabled = true;
+  message.textContent = "Too many attempts. Login locked!";
+}
+
+function checkLock() {
+  if (lockUntil && Date.now() < lockUntil) {
+    lockLogin();
+    const interval = setInterval(() => {
+      if (Date.now() > lockUntil) {
+        localStorage.removeItem("lockUntil");
+        localStorage.removeItem("attempts");
+        attempts = 0;
+        button.disabled = false;
+        message.textContent = "";
+        updateAttempts();
+        clearInterval(interval);
+      }
+    }, 1000);
+  } else {
+    updateAttempts();
+  }
+}
+
+function updateAttempts() {
+  attemptsText.textContent =
+    `Remaining attempts: ${MAX_ATTEMPTS - attempts}`;
+}
+
+  </script>
+<hr>
+
+<h1>task 47</h1>
+<div class="pref-box">
+    <h2>User Preferences</h2>
+
+    <label>Theme</label>
+    <select id="theme">
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+
+    <label>Language</label>
+    <select id="language">
+      <option value="en">English</option>
+      <option value="ta">Tamil</option>
+      <option value="hi">Hindi</option>
+    </select>
+
+    <label class="checkbox">
+      <input type="checkbox" id="notify">
+      Enable Notifications
+    </label>
+   <p id="status"></p>
+  </div>
+
+  <script >
+const theme = document.getElementById("theme");
+const language = document.getElementById("language");
+const notify = document.getElementById("notify");
+const status1 = document.getElementById("status");
+
+// Load preferences
+const preferences = JSON.parse(localStorage.getItem("preferences")) || {
+  theme: "light",
+  language: "en",
+  notify: false
+};
+
+applyPreferences();
+
+// Auto-save on change
+theme.addEventListener("change", savePreferences);
+language.addEventListener("change", savePreferences);
+notify.addEventListener("change", savePreferences);
+
+function savePreferences() {
+  const data = {
+    theme: theme.value,
+    language: language.value,
+    notify: notify.checked
+  };
+
+  localStorage.setItem("preferences", JSON.stringify(data));
+  status.textContent = "Preferences saved!";
+  applyPreferences();
+}
+
+function applyPreferences() {
+  theme.value = preferences.theme;
+  language.value = preferences.language;
+  notify.checked = preferences.notify;
+
+  document.body.classList.toggle("dark", theme.value === "dark");
+}
+  </script>
+<hr>
+
+<h1>task 48</h1>
+
+<div class="panel">
+<h3>Theme</h3>
+<label>Background</label>
+<input type="color" id="bg">
+
+
+<label>Card</label>
+<input type="color" id="card">
+
+
+<label>Text</label>
+<input type="color" id="text">
+</div>
+
+
+<div class="content">
+<h2>Dashboard</h2>
+<div class="card">Users: 120</div>
+<div class="card">Orders: 45</div>
+<div class="card">Revenue: ₹5000</div>
+</div>
+
+
+<script>
+const bg = document.getElementById('bg');
+const card = document.getElementById('card');
+const text = document.getElementById('text');
+
+bg.oninput = () => document.body.style.background = bg.value;
+card.oninput = () => {
+document.querySelectorAll('.card').forEach(c=>c.style.background=card.value);
+};
+text.oninput = () => document.body.style.color = text.value;
+</script>
+<hr>
+
+<h1>task 49</h1>
+
+
+
+<button onclick="confirmAction()">Delete Item</button>
+
+
+<div class="overlay" id="overlay">
+<div class="dialog">
+<p id="message">Are you sure?</p>
+<div class="actions">
+<button onclick="onCancel()">Cancel</button>
+<button onclick="onConfirm()">Confirm</button>
+</div>
+</div>
+</div>
+
+
+<script>
+let confirmCallback = null;
+
+
+function showConfirm(msg, callback){
+document.getElementById('message').innerText = msg;
+document.getElementById('overlay').style.display = 'flex';
+confirmCallback = callback;
+}
+
+
+function onConfirm(){
+document.getElementById('overlay').style.display = 'none';
+if(confirmCallback) confirmCallback();
+}
+
+
+function onCancel(){
+document.getElementById('overlay').style.display = 'none';
+}
+// Example usage
+function confirmAction(){
+showConfirm('Do you want to delete this item?', ()=>{
+alert('Item deleted');
+});
+}
+</script>
+<hr>
+
+<h1>task 50</h1>
+
+<div class="app">
+    <h2>Task Manager</h2>
+
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="Enter task" />
+      <button onclick="addTask()">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+  </div>
+
+<script>
+  let tasks1 = JSON.parse(localStorage.getItem("tasks1")) || [];
+
+  function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks1));
+  }
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    if (input.value.trim() === "") return;
+
+ tasks1.push({ text: input.value, done: false });
+    input.value = "";
+    saveTasks();
+    renderTasks();
+  }
+
+  function toggleTask(index) {
+    tasks1[index].done = !tasks[index].done;
+    saveTasks();
+    renderTasks();
+  }
+
+  function deleteTask(index) {
+    tasks1.splice(index, 1);
+    saveTasks();
+    renderTasks();
+  }
+
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    tasks.forEach((task, index) => {
+      const li = document.createElement("li");
+      li.className = task.done ? "completed" : "";
+
+      li.innerHTML = `
+        <span>${task.text}</span>
+        <div class="actions">
+          <input type="checkbox" ${task.done ? "checked" : ""} 
+            onclick="toggleTask(${index})" />
+          <button onclick="deleteTask(${index})">X</button>
+        </div>
+      `;
+
+      list.appendChild(li);
+    });
+  }
+
+  renderTasks();
+</script>
+
+
+
+
+
+
+
+</body>
+</html>
+
